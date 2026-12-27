@@ -2,7 +2,17 @@
 
 Seven runnable labs and one reproducible case study. Each shows how a system behaves when a request repeats, a dependency fails or two updates disagree. All examples use synthetic data. The numbers are stable workspace references.
 
-[Open the Arabic gallery locally](index.html) · [Verification snapshot](verification.json) · [Runner](verify.py)
+[Download the gallery and code](https://github.com/JK-OmarAI/automation-portfolio-v2/archive/refs/heads/main.zip) · [Test results](verification.json) · [Run the checks](verify.py) · [WordPress integration](https://github.com/JK-OmarAI/wordpress-cf7-n8n-crm-integration-lab)
+
+**بالعربي** — نزّل المجموعة وفكّ الضغط، ثم افتح `index.html`. ابحث برقم المشروع أو اسمه، وجرّب حالات فقدان الرد في المشروع 11. المعرض يعمل محليًا بدون تسجيل دخول.
+
+## Explore three failure cases
+
+- **Two people review the same return.** [Compare the rules](03-smart-returns/tests/test_v2.py) that block a stale edit and keep a closed decision final.
+- **A batch is delivered twice.** [Inspect the export](08-data-ingestion/sample_summary.md) and the [second run](08-data-ingestion/example-result.json). Five transactions are preserved with zero replay writes.
+- **The CRM saves a lead, but its response is lost.** [Compare four recorded outcomes](11-crm-evidence/README.md) and see why an acknowledgement must match the original submission.
+
+## Project index
 
 | Project | Question to try | Python | Node.js |
 | --- | --- | ---: | ---: |
@@ -39,4 +49,6 @@ To explore a failure without deploying anything, run `python -B 11-crm-evidence/
 - Keep 09 and 11 together. Project 05's optional evidence lookup depends on sibling folders. The data sync demo itself runs independently.
 - All entries carry local agent instructions and the six JK standard references. Preserve component licenses, including the bundled Contact Form 7 plugin and the accompanying font licenses. No blanket redistribution license is granted by this overview.
 
-This is a local review build. Before publishing, verify repository ownership, compare current branches, review third-party licenses and screenshots, run the relevant integration checks and obtain owner approval.
+## Working with the examples
+
+Use the numbered directories as independent starting points. When reporting an issue, include the project number, command, expected result and a minimal synthetic input. Keep real contact details, account tokens and operational databases out of issues and commits.
