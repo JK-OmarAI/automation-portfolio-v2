@@ -1,5 +1,7 @@
 # 05 · Paginated data sync
 
+![The sample writes four records, skips one duplicate and rejects one invalid row.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A snapshot is useful only if all its pages belong together. This local adapter validates each page and records the coordinates of rejected rows without printing their content.

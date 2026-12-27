@@ -1,5 +1,7 @@
 # 03 · Smart Returns
 
+![Two reviewers open a case. The first saves a final decision and the old version is rejected with HTTP 409.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A reviewer can explore a different exchange policy without changing open returns. The dashboard compares the refund and exchange paths, then leaves the final wording and decision with a person.

@@ -1,5 +1,7 @@
 # 07 · Lead review queue
 
+![Budget contributes 35 points, service fit 30, timeline 20 and domain authority 15.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A reviewer needs to know why one enquiry ranks above another. Each result includes the weight of budget, service fit, timeline and domain. All decisions use deterministic rules.

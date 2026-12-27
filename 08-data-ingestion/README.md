@@ -1,5 +1,7 @@
 # 08 · Revision-aware ingestion
 
+![Five new rows become five duplicates on replay, with zero additional writes.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 Two sources can issue the same identifier. A delayed page may also arrive after a newer revision. The pipeline uses source and ID together, compares versions and reports changes separately from balances.

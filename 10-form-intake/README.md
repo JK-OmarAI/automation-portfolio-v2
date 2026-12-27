@@ -1,5 +1,7 @@
 # 10 · WordPress form intake
 
+![The first request succeeds. An exact retry is marked duplicate and a changed request receives HTTP 409.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A client can time out while its first submission is still being processed. This lab separates a work lease from the final receipt so that a late worker cannot falsely report success.

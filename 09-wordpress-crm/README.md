@@ -1,5 +1,7 @@
 # 09 · WordPress to CRM
 
+![The CRM stores the lead once. Identical retries find that row. Changed submissions under the same ID return HTTP 409.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A form submission can be saved even if the acknowledgement is lost. The lab separates the WordPress outbox, CRM commit, local mail notification and optional spreadsheet mirror so each boundary can be checked.

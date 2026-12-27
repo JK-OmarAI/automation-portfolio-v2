@@ -1,5 +1,7 @@
 # 11 · When a receipt goes missing
 
+![Before retry the offline case has no CRM row, but the lost and mismatched response cases each have one. They all end with one record.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic case study
 
 A successful write and a successful response are different events. This study asks what happens when the connection fails between the two.

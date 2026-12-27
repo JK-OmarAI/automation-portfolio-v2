@@ -1,5 +1,7 @@
 # 06 · CRM webhook router
 
+![A failed dispatch is buffered. The retry succeeds and replaying the event produces no new receipt.](evidence/overview.png)
+
 [JK Automation Collection](../README.md) / V2 · Synthetic lab
 
 A retried event should keep its original identity and retry budget. The router makes the dispatch decision and records a local receipt or an entry for retry.

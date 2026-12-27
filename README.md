@@ -1,5 +1,7 @@
 # JK · Automation Collection V2
 
+![A stale return update is rejected, replaying a five-row batch adds zero rows, and a lost receipt leaves one CRM record.](docs/overview.png)
+
 Seven runnable labs and one reproducible case study. Each shows how a system behaves when a request repeats, a dependency fails or two updates disagree. All examples use synthetic data. The numbers are stable workspace references.
 
 [Download the gallery and code](https://github.com/JK-OmarAI/automation-portfolio-v2/archive/refs/heads/main.zip) · [Test results](verification.json) · [Run the checks](verify.py) · [WordPress integration](https://github.com/JK-OmarAI/wordpress-cf7-n8n-crm-integration-lab)
@@ -38,6 +40,10 @@ python -B verify.py
 Dependency installation may need network access. The runner itself uses disposable copies, local fixtures and ephemeral loopback ports. It checks the Python suites, selected JavaScript workflow branches, browser script syntax, generated exports, replay evidence and the gallery data. A nonzero exit indicates a failed check. The first run may take longer on a machine that scans each temporary file.
 
 To explore a failure without deploying anything, run `python -B 11-crm-evidence/replay.py` from this folder. In the lost-reply case the sender is pending while the CRM already has one row. The second attempt recovers the acknowledgement without inserting again.
+
+### Inside the returns lab
+
+Compare the open cases and simulated outcomes before a reviewer saves a decision.
 
 ![The synthetic returns dashboard](03-smart-returns/evidence/overview-1440.png)
 
