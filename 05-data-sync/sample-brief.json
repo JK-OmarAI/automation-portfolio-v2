@@ -1,0 +1,15 @@
+{
+  "id": "fixture-01",
+  "title": "Synthetic form routing brief",
+  "platform": "direct-lead",
+  "status": "INSPECTED",
+  "platform_metadata": {
+    "required_skills": [
+      "WordPress",
+      "CF7",
+      "CRM",
+      "n8n",
+      "Salesforce"
+    ]
+  }
+}

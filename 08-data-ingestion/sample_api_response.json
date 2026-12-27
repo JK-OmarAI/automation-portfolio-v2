@@ -1,0 +1,76 @@
+{
+  "page_1": {
+    "page": 1,
+    "total_pages": 2,
+    "has_more": true,
+    "items": [
+      {
+        "id": "TXN-1001",
+        "timestamp": "2026-11-05T10:15:30Z",
+        "category": "Subscriptions",
+        "amount": "149.00",
+        "currency": "USD",
+        "status": "SETTLED",
+        "details": {
+          "customer_id": "CUST-901",
+          "plan": "Pro Tier Monthly"
+        }
+      },
+      {
+        "id": "TXN-1002",
+        "timestamp": "2026-11-05T10:18:12Z",
+        "category": "E-Commerce",
+        "amount": "85.50",
+        "currency": "USD",
+        "status": "SETTLED",
+        "details": {
+          "customer_id": "CUST-902",
+          "items_count": 3
+        }
+      },
+      {
+        "id": "TXN-1003",
+        "timestamp": "2026-11-05T10:22:45Z",
+        "category": "Enterprise Services",
+        "amount": "2500.00",
+        "currency": "USD",
+        "status": "SETTLED",
+        "details": {
+          "customer_id": "CUST-805",
+          "contract": "ANNUAL-2026"
+        }
+      }
+    ]
+  },
+  "page_2": {
+    "page": 2,
+    "total_pages": 2,
+    "has_more": false,
+    "items": [
+      {
+        "id": "TXN-1004",
+        "timestamp": "2026-11-05T10:30:00Z",
+        "category": "Subscriptions",
+        "amount": "49.00",
+        "currency": "USD",
+        "status": "SETTLED",
+        "details": {
+          "customer_id": "CUST-903",
+          "plan": "Starter Tier"
+        }
+      },
+      {
+        "id": "TXN-1005",
+        "timestamp": "2026-11-05T10:35:10Z",
+        "category": "E-Commerce",
+        "amount": "210.25",
+        "currency": "USD",
+        "status": "REFUNDED",
+        "details": {
+          "customer_id": "CUST-904",
+          "items_count": 1
+        }
+      }
+    ]
+  }
+}

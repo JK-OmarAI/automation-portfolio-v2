@@ -1,0 +1,7 @@
+{
+  "records": [
+    {"id": "cust-001", "name": "  Amina Hassan ", "email": "AMINA@example.test", "tags": ["Retail", "new"]},
+    {"id": "cust-002", "name": "Omar Saad", "email": "omar@example.test", "tags": ["services"]}
+  ],
+  "next_page": 2
+}

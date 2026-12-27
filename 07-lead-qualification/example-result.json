@@ -1,0 +1,35 @@
+{
+  "decisions": [
+    {
+      "status": "QUALIFIED",
+      "score": 100,
+      "factors": {
+        "budget": 35,
+        "service_fit": 30,
+        "timeline": 20,
+        "domain_authority": 15
+      }
+    },
+    {
+      "status": "REJECTED_DUPLICATE",
+      "score": null,
+      "factors": null
+    },
+    {
+      "status": "CONDITIONAL",
+      "score": 60,
+      "factors": {
+        "budget": 15,
+        "service_fit": 20,
+        "timeline": 10,
+        "domain_authority": 15
+      }
+    },
+    {
+      "status": "REJECTED_INVALID",
+      "score": null,
+      "factors": null
+    }
+  ],
+  "pending": 2
+}

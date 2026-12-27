@@ -1,0 +1,42 @@
+[
+  {
+    "case": "accepted",
+    "initial": "DELIVERED",
+    "before_retry": 1,
+    "rows": 1,
+    "sheet_rows": 1,
+    "attempts": 1,
+    "status": "DELIVERED",
+    "mirror": true
+  },
+  {
+    "case": "offline",
+    "initial": "PENDING",
+    "before_retry": 0,
+    "rows": 1,
+    "sheet_rows": 1,
+    "attempts": 2,
+    "status": "DELIVERED",
+    "mirror": true
+  },
+  {
+    "case": "lost_ack",
+    "initial": "PENDING",
+    "before_retry": 1,
+    "rows": 1,
+    "sheet_rows": 1,
+    "attempts": 2,
+    "status": "DELIVERED",
+    "mirror": true
+  },
+  {
+    "case": "wrong_ack",
+    "initial": "PENDING",
+    "before_retry": 1,
+    "rows": 1,
+    "sheet_rows": 1,
+    "attempts": 2,
+    "status": "DELIVERED",
+    "mirror": true
+  }
+]

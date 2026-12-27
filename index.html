@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>JK · معرض مشاريع الأتمتة</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="examples.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <a class="skip" href="#detail">انتقل إلى المشروع</a>
+  <header><div class="frame bar">
+    <strong class="logo" dir="ltr"><b>JK</b><span>/</span> AUTOMATION</strong>
+    <a href="README.md" class="guide">دليل التشغيل <span aria-hidden="true">↖</span></a>
+  </div></header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <p class="edition" dir="ltr">PORTFOLIO &nbsp;/&nbsp; V2</p>
+        <h1>معرض مشاريع الأتمتة</h1>
+        <p>سبعة نماذج برمجية ودراسة حالة. كل النتائج من تجارب محلية ببيانات افتراضية.</p>
+      </div>
+      <div class="counts" aria-label="نتائج آخر فحص محلي">
+        <div><b id="py"></b> Python</div><div><b id="node"></b> Node.js</div>
+        <a href="verification.json">نتائج الاختبارات ↖</a>
+      </div>
+    </section>
+    <div class="work">
+      <nav aria-label="اختيار المشروع">
+        <label for="query">المشاريع <span id="found" aria-live="polite"></span></label>
+        <input id="query" type="search" autocomplete="off" placeholder="ابحث برقم المشروع أو اسمه" aria-controls="list">
+        <div id="list"></div>
+        <p id="empty" hidden>مفيش نتيجة مطابقة. <button id="reset">اعرض الكل</button></p>
+      </nav>
+      <article id="detail" tabindex="-1" aria-labelledby="title">
+        <div class="top">
+          <div class="line"><span id="ref" dir="ltr"></span><span id="tests" dir="ltr"></span></div>
+          <h2 id="title"></h2>
+          <p id="about"></p>
+          <div id="actions"></div>
+        </div>
+        <div id="result"></div>
+        <div class="run">
+          <p id="note"></p>
+          <p class="cmd-label">أمر التجربة من مجلد المشروع بعد تجهيز البيئة</p>
+          <div class="cmd"><code dir="ltr" id="cmd"></code><button id="copy">نسخ</button></div>
+          <span id="feedback" aria-live="polite"></span>
+        </div>
+      </article>
+    </div>
+    <noscript>افتح <a href="README.md">دليل المشاريع</a> للوصول إلى الملفات بدون JavaScript.</noscript>
+  </main>
+  <footer class="frame"><span>للفحص المحلي فقط · لا توجد اتصالات بخدمات خارجية</span><strong dir="ltr">JK / V2</strong></footer>
+</body>
+</html>

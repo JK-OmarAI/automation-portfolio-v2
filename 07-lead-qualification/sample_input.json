@@ -1,0 +1,50 @@
+[
+  {
+    "description": "Scenario 1: High-intent qualified corporate lead",
+    "payload": {
+      "name": "Sarah Jenkins",
+      "email": "s.jenkins@apexlogistics.example.test",
+      "company": "Apex Logistics Solutions",
+      "budget": 1200.00,
+      "timeline": "1-2 weeks",
+      "service_requested": "n8n Workflow Automation",
+      "raw_notes": "We need to connect our Shopify webhook orders to Google Sheets and dispatch Telegram alerts to our dispatch team."
+    }
+  },
+  {
+    "description": "Scenario 2: Duplicate submission of Scenario 1",
+    "payload": {
+      "name": "Sarah Jenkins",
+      "email": "s.jenkins@apexlogistics.example.test",
+      "company": "Apex Logistics Solutions",
+      "budget": 1200.00,
+      "timeline": "1-2 weeks",
+      "service_requested": "n8n Workflow Automation",
+      "raw_notes": "Resending in case previous submission was not received."
+    }
+  },
+  {
+    "description": "Scenario 3: Conditional SMB lead with low budget",
+    "payload": {
+      "name": "Alex Rivera",
+      "email": "alex@localbakery.example.test",
+      "company": "Rivera Artisan Bakery",
+      "budget": 300.00,
+      "timeline": "Next month",
+      "service_requested": "Data Ingestion & Processing",
+      "raw_notes": "Need to extract daily sales CSV files into a unified monthly tracking sheet."
+    }
+  },
+  {
+    "description": "Scenario 4: Malformed input (missing email and negative budget)",
+    "payload": {
+      "name": "Anonymous Inquiry",
+      "email": "invalid-email-format",
+      "company": "",
+      "budget": -50.00,
+      "timeline": "Immediate",
+      "service_requested": "Unknown",
+      "raw_notes": "Looking for free advice."
+    }
+  }
+]

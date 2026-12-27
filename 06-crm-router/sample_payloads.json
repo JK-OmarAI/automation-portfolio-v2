@@ -1,0 +1,33 @@
+{
+  "valid_enterprise_lead": {
+    "first_name": "Marcus",
+    "last_name": "Vance",
+    "email": "marcus@vancecapital.example.test",
+    "company": "Vance Capital Logistics",
+    "estimated_budget": 8500,
+    "interest_area": "Enterprise Zoho CRM & Webhook Automation",
+    "source": "webform_campaign",
+    "raw_metadata": {
+      "utm_source": "google_search",
+      "utm_medium": "cpc",
+      "region": "NA"
+    }
+  },
+  "valid_growth_lead": {
+    "first_name": "Chloe",
+    "last_name": "Simmons",
+    "email": "chloe@healthops.example.test",
+    "company": "HealthOps Cloud",
+    "estimated_budget": 2400,
+    "interest_area": "HubSpot & n8n Pipeline Sync",
+    "source": "partner_referral",
+    "raw_metadata": {
+      "region": "EMEA"
+    }
+  },
+  "invalid_missing_fields": {
+    "first_name": "Anonymous",
+    "email": "bad-email-format",
+    "estimated_budget": "unspecified"
+  }
+}

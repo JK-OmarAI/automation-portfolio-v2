@@ -1,0 +1,37 @@
+{
+  "evidence_match": [
+    {
+      "number": "09",
+      "evidence": "synthetic",
+      "terms": [
+        "cf7",
+        "crm",
+        "n8n",
+        "wordpress"
+      ],
+      "reference": "09-wordpress-crm/README.md",
+      "human_review": true
+    },
+    {
+      "number": "06",
+      "evidence": "synthetic",
+      "terms": [
+        "crm"
+      ],
+      "reference": "06-crm-router/README.md",
+      "human_review": true
+    },
+    {
+      "number": "07",
+      "evidence": "synthetic",
+      "terms": [
+        "n8n"
+      ],
+      "reference": "07-lead-qualification/README.md",
+      "human_review": true
+    }
+  ],
+  "unsupported_count": 1,
+  "single_example_covers_terms": false,
+  "human_review": true
+}

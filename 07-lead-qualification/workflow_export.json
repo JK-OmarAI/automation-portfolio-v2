@@ -1,0 +1,70 @@
+{
+  "name": "Evaluate inquiries · V2 offline preview",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "v2-0",
+      "name": "Manual replay",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "v2-1",
+      "name": "Synthetic fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const values = [\n  {\n    \"name\": \"Sarah Jenkins\",\n    \"email\": \"s.jenkins@apexlogistics.example.test\",\n    \"company\": \"Apex Logistics Solutions\",\n    \"budget\": 1200.0,\n    \"timeline\": \"1-2 weeks\",\n    \"service_requested\": \"n8n Workflow Automation\",\n    \"raw_notes\": \"We need to connect our Shopify webhook orders to Google Sheets and dispatch Telegram alerts to our dispatch team.\"\n  },\n  {\n    \"name\": \"Sarah Jenkins\",\n    \"email\": \"s.jenkins@apexlogistics.example.test\",\n    \"company\": \"Apex Logistics Solutions\",\n    \"budget\": 1200.0,\n    \"timeline\": \"1-2 weeks\",\n    \"service_requested\": \"n8n Workflow Automation\",\n    \"raw_notes\": \"Resending in case previous submission was not received.\"\n  },\n  {\n    \"name\": \"Alex Rivera\",\n    \"email\": \"alex@localbakery.example.test\",\n    \"company\": \"Rivera Artisan Bakery\",\n    \"budget\": 300.0,\n    \"timeline\": \"Next month\",\n    \"service_requested\": \"Data Ingestion & Processing\",\n    \"raw_notes\": \"Need to extract daily sales CSV files into a unified monthly tracking sheet.\"\n  },\n  {\n    \"name\": \"Anonymous Inquiry\",\n    \"email\": \"invalid-email-format\",\n    \"company\": \"\",\n    \"budget\": -50.0,\n    \"timeline\": \"Immediate\",\n    \"service_requested\": \"Unknown\",\n    \"raw_notes\": \"Looking for free advice.\"\n  }\n];\nreturn values.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "v2-2",
+      "name": "Evaluate inquiries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const seen=new Set();\nreturn $input.all().map(({json:x},i)=>{\n  const out=(status, score=null)=>({json:{row:i+1,status,score}});\n  if (!x || typeof x!=='object' || ['name','email','timeline','service_requested','company','raw_notes'].some(k=>k in x && typeof x[k]!=='string')) return out('REJECTED_INVALID');\n  const email=(x.email||'').trim().toLowerCase(), b=Number(x.budget??0);\n  if (!(x.name||'').trim() || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) ||\n      !Number.isFinite(b) || b<0 || (x.budget!=null && !['string','number'].includes(typeof x.budget)) ||\n      (typeof x.budget==='string' && !x.budget.trim())) return out('REJECTED_INVALID');\n  const key=JSON.stringify([email,(x.company||'').trim().toLowerCase()]);\n  if(seen.has(key)) return out('REJECTED_DUPLICATE');\n  seen.add(key);\n  const text=(x.service_requested||'')+' '+(x.raw_notes||''), timeline=x.timeline||'';\n  const fit=/n8n|api|webhook|automation|workflow|python|agent|pipeline/i.test(text)?30:/data|integration|sheets|excel/i.test(text)?20:10;\n  const speed=/immediate|urgent|asap|1-2 weeks|this month/i.test(timeline)?20:/flexible|next month|planning/i.test(timeline)?10:5;\n  const domain=/@(gmail|yahoo|hotmail|outlook|icloud)\\.com$/.test(email)?5:15;\n  const score=(b>=1000?35:b>=500?25:b>=250?15:b>0?5:0)+fit+speed+domain;\n  return out(score>=70?'QUALIFIED':score>=45?'CONDITIONAL':'UNQUALIFIED',score);\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Manual replay": {
+      "main": [
+        [
+          {
+            "node": "Synthetic fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic fixtures": {
+      "main": [
+        [
+          {
+            "node": "Evaluate inquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Reconcile pages · V2 offline preview",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "v2-0",
+      "name": "Manual replay",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "v2-1",
+      "name": "Synthetic fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const values = [\n  {\n    \"page\": 1,\n    \"total_pages\": 2,\n    \"has_more\": true,\n    \"items\": [\n      {\n        \"id\": \"TXN-1001\",\n        \"timestamp\": \"2026-11-05T10:15:30Z\",\n        \"category\": \"Subscriptions\",\n        \"amount\": \"149.00\",\n        \"currency\": \"USD\",\n        \"status\": \"SETTLED\",\n        \"details\": {\n          \"customer_id\": \"CUST-901\",\n          \"plan\": \"Pro Tier Monthly\"\n        }\n      },\n      {\n        \"id\": \"TXN-1002\",\n        \"timestamp\": \"2026-11-05T10:18:12Z\",\n        \"category\": \"E-Commerce\",\n        \"amount\": \"85.50\",\n        \"currency\": \"USD\",\n        \"status\": \"SETTLED\",\n        \"details\": {\n          \"customer_id\": \"CUST-902\",\n          \"items_count\": 3\n        }\n      },\n      {\n        \"id\": \"TXN-1003\",\n        \"timestamp\": \"2026-11-05T10:22:45Z\",\n        \"category\": \"Enterprise Services\",\n        \"amount\": \"2500.00\",\n        \"currency\": \"USD\",\n        \"status\": \"SETTLED\",\n        \"details\": {\n          \"customer_id\": \"CUST-805\",\n          \"contract\": \"ANNUAL-2026\"\n        }\n      }\n    ]\n  },\n  {\n    \"page\": 2,\n    \"total_pages\": 2,\n    \"has_more\": false,\n    \"items\": [\n      {\n        \"id\": \"TXN-1004\",\n        \"timestamp\": \"2026-11-05T10:30:00Z\",\n        \"category\": \"Subscriptions\",\n        \"amount\": \"49.00\",\n        \"currency\": \"USD\",\n        \"status\": \"SETTLED\",\n        \"details\": {\n          \"customer_id\": \"CUST-903\",\n          \"plan\": \"Starter Tier\"\n        }\n      },\n      {\n        \"id\": \"TXN-1005\",\n        \"timestamp\": \"2026-11-05T10:35:10Z\",\n        \"category\": \"E-Commerce\",\n        \"amount\": \"210.25\",\n        \"currency\": \"USD\",\n        \"status\": \"REFUNDED\",\n        \"details\": {\n          \"customer_id\": \"CUST-904\",\n          \"items_count\": 1\n        }\n      }\n    ]\n  }\n];\nreturn values.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "v2-2",
+      "name": "Reconcile pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const pages=$input.all(), latest=new Map(), totals={};\nif (!pages.length || pages.length>1000) throw Error('Invalid batch size');\nfor(const [i,{json:p}] of pages.entries()){\n  if (p.page!==i+1 || p.total_pages!==pages.length || p.has_more!==(i+1<pages.length) ||\n      !Array.isArray(p.items)) throw Error('Page sequence mismatch');\n  for(const row of p.items){\n    const currency=row.currency, amount=String(row.amount);\n    if(!['USD','EUR','GBP','EGP','CAD','AUD'].includes(currency) ||\n        !/^-?\\d+(\\.\\d{1,2})?$/.test(amount) || !String(row.id??'').trim() ||\n        !Number.isFinite(Date.parse(row.timestamp))) throw Error('Invalid record');\n    const before=latest.get(String(row.id));\n    if(before){\n      const delta=Date.parse(row.timestamp)-Date.parse(before.timestamp);\n      if(!delta && JSON.stringify(row)!==JSON.stringify(before)) throw Error('Conflicting revision');\n      if(delta<=0) continue;\n    }\n    latest.set(String(row.id),row);\n  }\n}\nfor(const {currency,amount} of latest.values()){\n  const [whole,cents='']=String(amount).replace('-','').split('.');\n  const minor=BigInt(whole)*100n+BigInt(cents.padEnd(2,'0'));\n  totals[currency]=(totals[currency]||0n)+(String(amount).startsWith('-')?-minor:minor);\n}\nconst result={accepted:latest.size};\nfor(const [key,value] of Object.entries(totals)){\n  const s=(value<0n?-value:value).toString().padStart(3,'0');\n  result[key]=(value<0n?'-':'')+s.slice(0,-2)+'.'+s.slice(-2);\n}\nreturn [{json:result}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual replay": {
+      "main": [
+        [
+          {
+            "node": "Synthetic fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic fixtures": {
+      "main": [
+        [
+          {
+            "node": "Reconcile pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

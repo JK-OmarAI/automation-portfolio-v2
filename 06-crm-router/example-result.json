@@ -1,0 +1,7 @@
+{
+  "first": "BUFFERED_IN_DLQ",
+  "while_pending": "BUFFERED_IN_DLQ",
+  "retries": 1,
+  "replay": "DUPLICATE_IGNORED",
+  "receipts": 1
+}

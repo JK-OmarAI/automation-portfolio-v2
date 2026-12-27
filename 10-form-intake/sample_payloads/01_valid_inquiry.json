@@ -1,0 +1,24 @@
+{
+  "form_id": "contact_sales_v2",
+  "form_name": "Enterprise Consultation Request",
+  "submission_id": "wp_sub_98124",
+  "fields": {
+    "full_name": "  Sarah Jenkins  ",
+    "work_email": "sarah.jenkins@acmefinance.example.test",
+    "phone": "+1 (555) 234-5678",
+    "company": "Acme Finance Solutions",
+    "inquiry_type": "Workflow Automation",
+    "message": "We need to automate our inbound client onboarding forms directly into our CRM and notify the operations team on Slack.",
+    "estimated_budget": "$5,000 - $10,000",
+    "_hp_fax_number": ""
+  },
+  "meta": {
+    "page_url": "https://acmefinance.example.test/contact-us",
+    "user_ip": "198.51.100.42",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "submitted_at": "2026-11-08T07:15:30Z",
+    "utm_source": "google_ads",
+    "utm_medium": "cpc",
+    "utm_campaign": "q4_automation_enterprise"
+  }
+}

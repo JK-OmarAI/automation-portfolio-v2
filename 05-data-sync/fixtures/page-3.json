@@ -1,0 +1,6 @@
+{
+  "records": [
+    {"id": "cust-004", "name": "Noor Ali", "email": "noor@example.test", "tags": ["new"]}
+  ],
+  "next_page": null
+}

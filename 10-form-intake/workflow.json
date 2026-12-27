@@ -1,0 +1,491 @@
+{
+  "name": "WordPress Form Intake & Normalization Pipeline",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wp-form-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-intake",
+      "name": "Webhook - WordPress Form Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "wp-form-intake-v1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Extract Body & Fields & Headers\nconst raw = $input.first().json;\nconst headers = raw.headers || {};\nconst fields = raw.body ? (raw.body.fields || raw.body) : (raw.fields || raw);\nconst meta = (raw.body && raw.body.meta) ? raw.body.meta : (raw.meta || {});\n\nconst errors = [];\nlet is_bot = false;\n\n// 2. Honeypot Anti-Spam Check\nif (fields._hp_fax_number && String(fields._hp_fax_number).trim().length > 0) {\n  is_bot = true;\n  errors.push(\"Bot detected via honeypot trap\");\n}\n\n// 3. Mandatory Field Validation\nconst fullName = String(fields.full_name || '').trim();\nif (!fullName) {\n  errors.push(\"Field 'full_name' is required\");\n}\n\nconst email = String(fields.work_email || fields.email || '').trim().toLowerCase();\nconst emailRegex = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\nif (!email) {\n  errors.push(\"Field 'work_email' is required\");\n} else if (!emailRegex.test(email)) {\n  errors.push(\"Field 'work_email' contains an invalid email format\");\n}\n\nconst message = String(fields.message || '').trim();\nif (!message) {\n  errors.push(\"Field 'message' is required\");\n}\n\n// 4. SHA-256 Deduplication Fingerprint & Idempotency Key\nconst crypto = require('crypto');\nfor(const field of ['full_name','email','work_email','message','phone','company','inquiry_type','estimated_budget']){\n  if(field in fields && (typeof fields[field]!=='string'||fields[field].length>4096)) errors.push('Invalid '+field);\n}\nconst identity = [email, fullName, message, ...['phone','company','inquiry_type','estimated_budget'].map(k=>String(fields[k]||'').trim())];\nconst payloadHash = crypto.createHash('sha256').update(JSON.stringify(identity)).digest('hex');\nconst explicitKey = headers['idempotency-key'] || headers['Idempotency-Key'] || fields.idempotency_key || raw.body?.idempotency_key || raw.idempotency_key;\nif (explicitKey && (typeof explicitKey!=='string' || !explicitKey.trim() || explicitKey.trim().length>128)) errors.push('Invalid event key');\nconst idempotencyKey = explicitKey ? String(explicitKey).trim() : payloadHash;\n// Simulation Hooks\nconst simFailure = (headers['x-simulate-crm-failure'] === 'true' || headers['X-Simulate-CRM-Failure'] === 'true' || fields.sim_failure === true || meta.sim_failure === true);\nconst simTimeout = (headers['x-simulate-crm-timeout'] === 'true' || headers['X-Simulate-CRM-Timeout'] === 'true' || fields.sim_timeout === true || meta.sim_timeout === true);\n\nconst isValid = (errors.length === 0 && !is_bot);\n\nreturn [{\n  json: {\n    is_valid: isValid,\n    is_bot: is_bot,\n    validation_errors: errors,\n    submission_id: raw.submission_id || `gen_${Date.now()}`,\n    payload_hash: payloadHash,\n    idempotency_key: idempotencyKey,\n    sim_failure: simFailure,\n    sim_timeout: simTimeout,\n    raw_fields: fields,\n    raw_meta: meta\n  }\n}];"
+      },
+      "id": "node-validation",
+      "name": "Validate Payload & Honeypot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-valid",
+      "name": "Is Submission Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {status:'error', status_code:400, message:'Validation failed', errors:$json.validation_errors} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "node-response-error",
+      "name": "Respond 400 - Validation Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst f = item.raw_fields;\nconst m = item.raw_meta;\n\n// Title-case Full Name\nconst rawName = String(f.full_name || '').trim();\nconst cleanName = rawName.replace(/\\w\\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());\n\n// Standardize Phone (E.164)\nlet cleanPhone = String(f.phone || '').trim().replace(/[^0-9+]/g, '');\nif (cleanPhone.length === 10 && !cleanPhone.startsWith('+')) {\n  cleanPhone = '+1' + cleanPhone;\n}\n\n// Priority Classification\nconst msg = String(f.message || '').toLowerCase();\nconst budgetVal=Number(String(f.estimated_budget||'').replace(/,/g,'').match(/\\d+(?:\\.\\d+)?/)?.[0]||0);\nlet priority = 'NORMAL';\nif (budgetVal >= 5000 || /(urgent|immediate|asap|critical)/.test(msg)) {\n  priority = 'HIGH';\n}\n\nconst trackingId = `LEAD-${require('crypto').createHash('sha256').update(item.idempotency_key).digest('hex').substring(0,24).toUpperCase()}`;\n\nconst normalizedLead = {\n  tracking_id: trackingId,\n  submission_id: item.submission_id,\n  fingerprint: item.payload_hash,\n  idempotency_key: item.idempotency_key,\n  payload_hash: item.payload_hash,\n  sim_failure: item.sim_failure,\n  sim_timeout: item.sim_timeout,\n  contact: {\n    full_name: cleanName,\n    email: String(f.work_email || f.email || '').trim().toLowerCase(),\n    phone: cleanPhone,\n    company: String(f.company || 'Not specified').trim()\n  },\n  inquiry: {\n    type: f.inquiry_type || 'General',\n    message: String(f.message || '').trim(),\n    priority: priority,\n    estimated_budget: f.estimated_budget || 'Unspecified'\n  },\n  attribution: {\n    page_url: m.page_url || 'Unknown',\n    utm_source: m.utm_source || 'direct',\n    utm_medium: m.utm_medium || 'none',\n    utm_campaign: m.utm_campaign || 'none',\n    client_ip: m.user_ip || '0.0.0.0',\n    processed_at: new Date().toISOString()\n  }\n};\n\nreturn [{ json: normalizedLead }];"
+      },
+      "id": "node-normalize",
+      "name": "Normalize & Classify Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8089/idempotency/claim",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ idempotency_key: $json.idempotency_key, payload_hash: $json.payload_hash, tracking_id: $json.tracking_id, ttl_seconds: 30 }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "id": "node-claim-idempotency",
+      "name": "Claim Atomic Idempotency",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1080,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const claim = $input.first().json;\nconst lead = $('Normalize & Classify Lead').first().json;\n\nlet canProceed = false;\nlet isConflict = false;\nlet isDuplicate = false;\nlet ownerToken = claim.owner_token || '';\nlet trackingId = claim.tracking_id || lead.tracking_id;\nlet message = claim.message || '';\n\nconst statusCode = claim.status_code || claim.statusCode || (claim.error && claim.error.httpCode);\nif (statusCode === 409 || claim.status === 'CONFLICT' || claim.action === 'REJECT' || (String(claim.message || '').toLowerCase().includes('conflict')) || (String(claim.error || '').toLowerCase().includes('conflict'))) {\n  isConflict = true;\n  canProceed = false;\n  message = claim.error || claim.message || 'Payload conflict: Idempotency-Key already used with a different payload';\n} else if (claim.action === 'PROCEED' && claim.owner_token) {\n  canProceed = true;\n  isDuplicate = false;\n  ownerToken = claim.owner_token;\n} else if (claim.action === 'RETURN_EXISTING' || claim.action === 'IN_PROGRESS' || claim.is_duplicate === true) {\n  canProceed = false;\n  isDuplicate = true;\n  trackingId = claim.tracking_id || lead.tracking_id;\n  message = claim.message || 'Duplicate submission acknowledged; existing record retained';\n} else {\n  canProceed = false;\n  message = claim.error || 'Idempotency claim could not be completed';\n}\n\nreturn [{\n  json: {\n    can_proceed: canProceed,\n    is_conflict: isConflict,\n    is_duplicate: isDuplicate,\n    action: claim.action,\n    owner_token: ownerToken,\n    tracking_id: trackingId,\n    message: message,\n    lead_data: lead\n  }\n}];"
+      },
+      "id": "node-evaluate-claim",
+      "name": "Evaluate Idempotency Claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.can_proceed }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-permitted",
+      "name": "Is Claim Permitted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_conflict }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-conflict",
+      "name": "Is Payload Conflict?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {status:'error', status_code:409, error:'Idempotency key already used with a different payload'} }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "node-response-conflict",
+      "name": "Respond 409 - Payload Conflict",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.action === 'RETURN_EXISTING' ? 'success' : ($json.action === 'IN_PROGRESS' ? 'processing' : 'unavailable'), duplicate: $json.is_duplicate, tracking_id: $json.tracking_id } }}",
+        "options": {
+          "responseCode": "={{ $json.action === 'RETURN_EXISTING' ? 200 : ($json.action === 'IN_PROGRESS' ? 202 : 503) }}"
+        }
+      },
+      "id": "node-response-duplicate",
+      "name": "Respond 200 - Duplicate Acknowledged",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8088/v1/leads/intake",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.lead_data) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "id": "node-destination-dispatch",
+      "name": "Dispatch to CRM / Destination API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1740,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.status === 'success' && $json.received_lead === $('Evaluate Idempotency Claim').first().json.tracking_id }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-crm-success",
+      "name": "Was CRM Successful?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8089/idempotency/complete",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  idempotency_key: $('Evaluate Idempotency Claim').first().json.lead_data.idempotency_key,\n  owner_token: $('Evaluate Idempotency Claim').first().json.owner_token,\n  response_payload: {\n    status: \"success\",\n    tracking_id: $('Evaluate Idempotency Claim').first().json.tracking_id\n  }\n}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "id": "node-complete-idempotency",
+      "name": "Complete Idempotency Claim",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2180,
+        40
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {status: $json.status === 'COMPLETED' ? 'success' : 'unconfirmed', tracking_id: $('Evaluate Idempotency Claim').first().json.tracking_id, duplicate: false} }}",
+        "options": {
+          "responseCode": "={{ $json.status === 'COMPLETED' ? 200 : 503 }}"
+        }
+      },
+      "id": "node-response-success",
+      "name": "Respond 200 - Intake Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8089/idempotency/fail",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  idempotency_key: $('Evaluate Idempotency Claim').first().json.lead_data.idempotency_key,\n  owner_token: $('Evaluate Idempotency Claim').first().json.owner_token,\n  error_details: \"CRM destination dispatch failed\"\n}) }}",
+        "options": {
+          "neverError": true,
+          "timeout": 5000
+        }
+      },
+      "id": "node-fail-idempotency",
+      "name": "Fail Idempotency Claim",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2180,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {status:'error', status_code:502, message:'Delivery unconfirmed. Retry with the same key.', tracking_id:$('Evaluate Idempotency Claim').first().json.tracking_id} }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "node-response-crm-failed",
+      "name": "Respond 502 - CRM Dispatch Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - WordPress Form Intake": {
+      "main": [
+        [
+          {
+            "node": "Validate Payload & Honeypot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Payload & Honeypot": {
+      "main": [
+        [
+          {
+            "node": "Is Submission Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Submission Valid?": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Classify Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 - Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Classify Lead": {
+      "main": [
+        [
+          {
+            "node": "Claim Atomic Idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Atomic Idempotency": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Idempotency Claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Idempotency Claim": {
+      "main": [
+        [
+          {
+            "node": "Is Claim Permitted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Claim Permitted?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to CRM / Destination API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is Payload Conflict?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Payload Conflict?": {
+      "main": [
+        [
+          {
+            "node": "Respond 409 - Payload Conflict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 - Duplicate Acknowledged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch to CRM / Destination API": {
+      "main": [
+        [
+          {
+            "node": "Was CRM Successful?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was CRM Successful?": {
+      "main": [
+        [
+          {
+            "node": "Complete Idempotency Claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fail Idempotency Claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Idempotency Claim": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 - Intake Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fail Idempotency Claim": {
+      "main": [
+        [
+          {
+            "node": "Respond 502 - CRM Dispatch Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

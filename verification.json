@@ -1,0 +1,38 @@
+{
+  "run_date": "2026-12-27",
+  "scope": "Local synthetic verification, Python 3.11 and Node.js 24. Excludes PHP, Docker, n8n runtime and external services.",
+  "checks": {
+    "03": {
+      "node": 0,
+      "python": 31
+    },
+    "05": {
+      "node": 0,
+      "python": 19
+    },
+    "06": {
+      "node": 0,
+      "python": 25
+    },
+    "07": {
+      "node": 2,
+      "python": 13
+    },
+    "08": {
+      "node": 2,
+      "python": 9
+    },
+    "09": {
+      "node": 14,
+      "python": 46
+    },
+    "10": {
+      "node": 6,
+      "python": 17
+    },
+    "11": {
+      "node": 0,
+      "python": 3
+    }
+  }
+}

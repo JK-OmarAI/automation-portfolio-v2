@@ -1,0 +1,8 @@
+{
+  "records": [
+    {"id": "cust-002", "name": "Omar Saad", "email": "omar@example.test", "tags": ["services"]},
+    {"id": "cust-003", "name": "Layla Nabil", "email": "layla@example.test", "tags": ["Retail", "priority"]},
+    {"id": "invalid-001", "name": "Missing email", "email": "not-an-email", "tags": []}
+  ],
+  "next_page": 3
+}

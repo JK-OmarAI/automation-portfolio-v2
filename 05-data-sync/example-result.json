@@ -1,0 +1,18 @@
+{
+  "status": "SUCCESS",
+  "pages_requested": 3,
+  "records_seen": 6,
+  "records_written": 4,
+  "duplicates_skipped": 1,
+  "invalid_records": 1,
+  "retries": 1,
+  "failures": 0,
+  "error": null,
+  "rejected": [
+    {
+      "page": 2,
+      "row": 3,
+      "reason": "invalid_record"
+    }
+  ]
+}

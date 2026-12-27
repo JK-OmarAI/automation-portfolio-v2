@@ -1,0 +1,24 @@
+{
+  "form_id": "contact_sales_v2",
+  "form_name": "Enterprise Consultation Request",
+  "submission_id": "wp_sub_98127",
+  "fields": {
+    "full_name": "SEO Automated Submitter",
+    "work_email": "bot@spam.example.test",
+    "phone": "1234567890",
+    "company": "SEO Blast 247",
+    "inquiry_type": "Marketing",
+    "message": "Buy 1,000,000 backlinks for $19.99 only! Visit our telegram channel.",
+    "estimated_budget": "$100",
+    "_hp_fax_number": "+18005559999"
+  },
+  "meta": {
+    "page_url": "https://acmefinance.example.test/contact-us",
+    "user_ip": "185.220.101.5",
+    "user_agent": "Python-urllib/3.9",
+    "submitted_at": "2026-11-08T07:25:00Z",
+    "utm_source": "spam_bot_net",
+    "utm_medium": "automated",
+    "utm_campaign": "phishing"
+  }
+}
