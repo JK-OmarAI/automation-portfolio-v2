@@ -33,12 +33,9 @@ Seven runnable labs and one reproducible case study. Each shows how a system beh
 
 Each row is a separate exercise. The replay study uses the WordPress CRM model.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/visual-architecture/workflow-dark.png">
-  <img src="docs/visual-architecture/workflow-light.png" alt="Automation Collection V2 · 03   Returns · 05   Data sync · 06   CRM routing · 07   Qualification · 08   Ingestion · 09   WordPress CRM · 10   Form intake · 11   Replay study" width="100%">
-</picture>
+<img src="docs/visual-architecture/workflow-dark.png" alt="Automation Collection V2 · 03   Returns · 05   Data sync · 06   CRM routing · 07   Qualification · 08   Ingestion · 09   WordPress CRM · 10   Form intake · 11   Replay study" width="100%">
 
-[Light SVG](docs/visual-architecture/workflow-light.svg) · [Dark SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
+[BLACKWALL SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
 
 <details>
 <summary>System architecture</summary>
