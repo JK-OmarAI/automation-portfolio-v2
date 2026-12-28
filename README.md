@@ -28,6 +28,29 @@ Seven runnable labs and one reproducible case study. Each shows how a system beh
 | [11 · Replay study](11-crm-evidence/README.md) | How many rows survive four different delivery outcomes? | 3 | — |
 | **Local checks** | Python counts include pytest subtests. | **163** | **24** |
 
+<!-- BW-VA1 -->
+## Workflow map
+
+Each row is a separate exercise. The replay study uses the WordPress CRM model.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/visual-architecture/workflow-dark.png">
+  <img src="docs/visual-architecture/workflow-light.png" alt="Automation Collection V2 · 03   Returns · 05   Data sync · 06   CRM routing · 07   Qualification · 08   Ingestion · 09   WordPress CRM · 10   Form intake · 11   Replay study" width="100%">
+</picture>
+
+[Light SVG](docs/visual-architecture/workflow-light.svg) · [Dark SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
+
+<details>
+<summary>System architecture</summary>
+
+![Automation Collection V2 components and boundaries](docs/visual-architecture/architecture.png)
+
+[Open architecture SVG](docs/visual-architecture/architecture.svg)
+
+</details>
+
+<!-- /BW-VA1 -->
+
 ## Local verification
 
 Extract the entire collection into a new folder. Double-click `index.html` to browse the examples and inspect screenshots without a server. To reproduce the checks, use Python 3.11 in a fresh virtual environment and Node.js 24 on PATH. The following commands run at the collection root.

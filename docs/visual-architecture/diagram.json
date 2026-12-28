@@ -1,0 +1,482 @@
+{
+  "title": "Automation Collection V2",
+  "context": "SYNTHETIC LABS  /  8 PATHS",
+  "summary": "Each row is a separate exercise. The replay study uses the WordPress CRM model.",
+  "references": {
+    "1": {
+      "title": "Returns",
+      "spans": [
+        {
+          "file": "03-smart-returns/app/store.py",
+          "start": 660,
+          "end": 714
+        },
+        {
+          "file": "03-smart-returns/app/server.py",
+          "start": 167,
+          "end": 184
+        }
+      ]
+    },
+    "2": {
+      "title": "Sync",
+      "spans": [
+        {
+          "file": "05-data-sync/sync_pipeline.py",
+          "start": 136,
+          "end": 190
+        },
+        {
+          "file": "05-data-sync/sync_pipeline.py",
+          "start": 223,
+          "end": 249
+        }
+      ]
+    },
+    "3": {
+      "title": "Routing",
+      "spans": [
+        {
+          "file": "06-crm-router/router.py",
+          "start": 490,
+          "end": 550
+        },
+        {
+          "file": "06-crm-router/router.py",
+          "start": 555,
+          "end": 603
+        }
+      ]
+    },
+    "4": {
+      "title": "Scoring",
+      "spans": [
+        {
+          "file": "07-lead-qualification/lead_processor.py",
+          "start": 205,
+          "end": 294
+        }
+      ]
+    },
+    "5": {
+      "title": "Ingestion",
+      "spans": [
+        {
+          "file": "08-data-ingestion/pipeline.py",
+          "start": 232,
+          "end": 340
+        }
+      ]
+    },
+    "6": {
+      "title": "CRM",
+      "spans": [
+        {
+          "file": "09-wordpress-crm/crm/app.py",
+          "start": 91,
+          "end": 108
+        },
+        {
+          "file": "09-wordpress-crm/n8n/workflow.json",
+          "start": 1,
+          "end": 222
+        },
+        {
+          "file": "09-wordpress-crm/wordpress/plugins/cf7-n8n-integration/cf7-n8n-integration.php",
+          "start": 169,
+          "end": 263
+        }
+      ]
+    },
+    "7": {
+      "title": "Lease",
+      "spans": [
+        {
+          "file": "10-form-intake/workflow.json",
+          "start": 1,
+          "end": 491
+        },
+        {
+          "file": "10-form-intake/idempotency_service.py",
+          "start": 111,
+          "end": 289
+        }
+      ]
+    },
+    "8": {
+      "title": "Replay",
+      "spans": [
+        {
+          "file": "11-crm-evidence/replay.py",
+          "start": 17,
+          "end": 76
+        }
+      ]
+    },
+    "9": {
+      "title": "Checks",
+      "spans": [
+        {
+          "file": "verify.py",
+          "start": 56,
+          "end": 100
+        },
+        {
+          "file": "verify.py",
+          "start": 121,
+          "end": 145
+        }
+      ]
+    }
+  },
+  "flow": [],
+  "branches": [],
+  "routes": [
+    {
+      "name": "03   Returns",
+      "nodes": [
+        {
+          "icon": "person",
+          "label": "Reviewer",
+          "detail": "Submit decision",
+          "sources": [
+            "1"
+          ]
+        },
+        {
+          "icon": "shield",
+          "label": "Check version",
+          "detail": "Compare case events",
+          "sources": [
+            "1"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "Save decision",
+          "detail": "Add event",
+          "sources": [
+            "1"
+          ]
+        }
+      ],
+      "note": "Closed cases and outdated versions return 409."
+    },
+    {
+      "name": "05   Data sync",
+      "nodes": [
+        {
+          "icon": "grid",
+          "label": "Local pages",
+          "detail": "Retry transient reads",
+          "sources": [
+            "2"
+          ]
+        },
+        {
+          "icon": "search",
+          "label": "Normalize rows",
+          "detail": "Compare IDs",
+          "sources": [
+            "2"
+          ]
+        },
+        {
+          "icon": "text",
+          "label": "JSON snapshot",
+          "detail": "Success only",
+          "sources": [
+            "2"
+          ]
+        }
+      ],
+      "note": "Conflicting IDs fail the batch. Invalid rows are counted separately."
+    },
+    {
+      "name": "06   CRM routing",
+      "nodes": [
+        {
+          "icon": "flow",
+          "label": "Webhook model",
+          "detail": "Validate and reserve",
+          "sources": [
+            "3"
+          ]
+        },
+        {
+          "icon": "sliders",
+          "label": "Score and route",
+          "detail": "Mock CRM dispatch",
+          "sources": [
+            "3"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "Save receipt",
+          "detail": "Mark delivered",
+          "sources": [
+            "3"
+          ]
+        }
+      ],
+      "note": "Ignore delivered keys. Queue transient failures for retry. Fatal failures stop."
+    },
+    {
+      "name": "07   Qualification",
+      "nodes": [
+        {
+          "icon": "person",
+          "label": "Lead data",
+          "detail": "Check fields",
+          "sources": [
+            "4"
+          ]
+        },
+        {
+          "icon": "calc",
+          "label": "Score by rule",
+          "detail": "Explain ranking",
+          "sources": [
+            "4"
+          ]
+        },
+        {
+          "icon": "review",
+          "label": "Review queue",
+          "detail": "Selected leads",
+          "sources": [
+            "4"
+          ]
+        }
+      ],
+      "note": "Reject duplicate fingerprints. Qualified and conditional leads need review."
+    },
+    {
+      "name": "08   Ingestion",
+      "nodes": [
+        {
+          "icon": "grid",
+          "label": "Source pages",
+          "detail": "Normalize records",
+          "sources": [
+            "5"
+          ]
+        },
+        {
+          "icon": "clock",
+          "label": "Compare revisions",
+          "detail": "Source and ID",
+          "sources": [
+            "5"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "SQLite upsert",
+          "detail": "Export totals",
+          "sources": [
+            "5"
+          ]
+        }
+      ],
+      "note": "Skip replays and older rows. Conflicting revisions abort the batch."
+    },
+    {
+      "name": "09   WordPress CRM",
+      "nodes": [
+        {
+          "icon": "text",
+          "label": "CF7 outbox",
+          "detail": "Keep the form",
+          "sources": [
+            "6"
+          ]
+        },
+        {
+          "icon": "flow",
+          "label": "n8n + mock CRM",
+          "detail": "Validate and store",
+          "sources": [
+            "6"
+          ]
+        },
+        {
+          "icon": "mail",
+          "label": "Notify Mailpit",
+          "detail": "n8n sends receipt",
+          "sources": [
+            "6"
+          ]
+        }
+      ],
+      "note": "A missing or mismatched receipt leaves the outbox eligible for retry."
+    },
+    {
+      "name": "10   Form intake",
+      "nodes": [
+        {
+          "icon": "shield",
+          "label": "Form checks",
+          "detail": "Reserve a lease",
+          "sources": [
+            "7"
+          ]
+        },
+        {
+          "icon": "flow",
+          "label": "CRM dispatch",
+          "detail": "Check result",
+          "sources": [
+            "7"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "Commit receipt",
+          "detail": "Verify lease owner",
+          "sources": [
+            "7"
+          ]
+        }
+      ],
+      "note": "Conflicts return 409. Dispatch failure follows the 502 path. Expired owners cannot commit."
+    },
+    {
+      "name": "11   Replay study",
+      "nodes": [
+        {
+          "icon": "code",
+          "label": "Local harness",
+          "detail": "Simulate delivery",
+          "sources": [
+            "8"
+          ]
+        },
+        {
+          "icon": "clock",
+          "label": "Replay outbox",
+          "detail": "Run mock mirror",
+          "sources": [
+            "8"
+          ]
+        },
+        {
+          "icon": "search",
+          "label": "Compare results",
+          "detail": "Count stored rows",
+          "sources": [
+            "8"
+          ]
+        }
+      ],
+      "note": "Compare success, offline delivery, a lost reply and a mismatched receipt."
+    }
+  ],
+  "architecture": [
+    {
+      "name": "Local verification",
+      "nodes": [
+        {
+          "icon": "box",
+          "label": "Lab folders",
+          "detail": "Copy to temp space",
+          "sources": [
+            "9"
+          ]
+        },
+        {
+          "icon": "code",
+          "label": "Offline runner",
+          "detail": "Python and Node",
+          "sources": [
+            "9"
+          ]
+        },
+        {
+          "icon": "search",
+          "label": "Snapshot checks",
+          "detail": "Compare evidence",
+          "sources": [
+            "9"
+          ]
+        }
+      ],
+      "note": "The runner also checks gallery scripts and recorded counts. A mismatch fails verification."
+    },
+    {
+      "name": "Replay boundary",
+      "nodes": [
+        {
+          "icon": "code",
+          "label": "Python harness",
+          "detail": "Model the outbox",
+          "sources": [
+            "8",
+            "6"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "CRM database",
+          "detail": "Store synthetic lead",
+          "sources": [
+            "8",
+            "6"
+          ]
+        },
+        {
+          "icon": "grid",
+          "label": "Mock sheet",
+          "detail": "Inspect saved rows",
+          "sources": [
+            "8",
+            "6"
+          ]
+        }
+      ],
+      "note": "The local harness substitutes the HTTP response. This path does not send email."
+    }
+  ],
+  "social": {
+    "icon": "shield",
+    "title": [
+      "Can a retry",
+      "change the result?"
+    ],
+    "items": [
+      {
+        "icon": "person",
+        "label": "Returns",
+        "detail": "Block a decision based on a stale case.",
+        "sources": [
+          "1",
+          "5",
+          "8"
+        ]
+      },
+      {
+        "icon": "db",
+        "label": "Data ingestion",
+        "detail": "Skip a transaction already on file.",
+        "sources": [
+          "1",
+          "5",
+          "8"
+        ]
+      },
+      {
+        "icon": "mail",
+        "label": "CRM replay",
+        "detail": "Compare saved rows after a lost receipt.",
+        "sources": [
+          "1",
+          "5",
+          "8"
+        ]
+      }
+    ]
+  },
+  "revision": "0938d903a189d4862d40a98705c75c98293e5c55",
+  "visibility": "Public"
+}
